@@ -12,6 +12,7 @@
             <el-dropdown-menu>
               <el-dropdown-item command="excel">{{ui.button.excel}}</el-dropdown-item>
               <el-dropdown-item command="uigf-json">{{ui.button.uigf}}</el-dropdown-item>
+              <el-dropdown-item command="html" :disabled="!analysis">{{ui.button.html}}</el-dropdown-item>
               <el-dropdown-item command="import-json" divided>{{ui.button.import}}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -104,7 +105,7 @@
 
 <script setup>
 import ipcRenderer from './ipc'
-import { reactive, computed, watch, onMounted } from 'vue'
+import { reactive, computed, watch, onMounted, toRaw } from 'vue'
 import GachaDetail from './components/GachaDetail.vue'
 import StatusTiles from './components/StatusTiles.vue'
 import LuckSummary from './components/LuckSummary.vue'
@@ -330,6 +331,36 @@ const saveExcel = async () => {
   await ipcRenderer.invoke('SAVE_EXCEL')
 }
 
+// one .html with this account's records and analysis, to send to someone (main/share.js)
+const saveHtml = async () => {
+  const data = gachaData.value
+  const a = analysis.value
+  if (!data || !a) return
+  const ids = new Set([...Object.values(a.pools).flatMap(p => p.fives), ...a.collection].map(f => f.itemId).filter(Boolean))
+  const icons = Object.fromEntries(Object.entries(state.icons).filter(([id]) => ids.has(id)))
+  const { ui: u, symbol, excel } = state.i18n
+  const page = {
+    uid: data.uid,
+    time: data.time,
+    account: { uid: data.uid, lang: data.lang, result: [...toRaw(data.result)] },
+    banners: toRaw(state.banners),
+    extras: state.extras[state.current] || {},
+    idJson: { [data.lang]: idJson[data.lang] || idJson['en-us'] },
+    typeMap: [...typeMap.value],
+    hideNovice: !!state.config.hideNovice,
+    icons,
+    i18n: { ui: { analysis: u.analysis, data: u.data, share: u.share }, symbol, excel: { wish2: excel?.wish2 } },
+  }
+  try {
+    // plain JSON: reactive proxies can't cross IPC
+    const file = await ipcRenderer.invoke('SAVE_HTML', JSON.parse(JSON.stringify(page)))
+    if (file) ElMessage.success(fmt(u.share.saved, { f: file }))
+  } catch (e) {
+    console.error(e)
+    ElMessage.error(String(e.message || e))
+  }
+}
+
 const exportUIGFJSON = () => {
   let uidList = []
   dataMap.value.forEach(item => {
@@ -381,6 +412,8 @@ const exportCommand = (type) => {
     saveExcel()
   } else if (type === 'uigf-json') {
     exportUIGFJSON()
+  } else if (type === 'html') {
+    saveHtml()
   } else if (type === 'import-json') {
     importData()
   }

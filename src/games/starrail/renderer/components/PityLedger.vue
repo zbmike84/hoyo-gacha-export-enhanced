@@ -10,7 +10,7 @@
         <el-radio-button v-if="analysis.collection?.length" label="collection">{{ text.collection.tab }}</el-radio-button>
       </el-radio-group>
     </div>
-    <collection-grid v-if="pool === 'collection'" :items="analysis.collection" :characters="analysis.characters" :icons="icons" :text="text"
+    <collection-grid v-if="pool === 'collection'" :items="analysis.collection" :characters="analysis.characters" :icons="icons" :text="text" :readonly="readonly"
                      @set-extra="(id, n) => emit('set-extra', id, n)"></collection-grid>
     <template v-else>
     <div class="legend">
@@ -73,7 +73,7 @@ import { fmt, resultInfo, legendFor, POOL_ORDER, esc, topText, TIER_COLORS } fro
 import { bannerSpeed, bannerEfficiency, fiftyLuck, upCosts, tierOf, FULL_PITY } from '../luck.js'
 import { pityModel, RADIANCE_SINCE } from '../analysis'
 
-const props = defineProps({ analysis: Object, typeMap: Map, text: Object, icons: Object })
+const props = defineProps({ analysis: Object, typeMap: Map, text: Object, icons: Object, readonly: Boolean })
 const emit = defineEmits(['set-extra'])
 
 const pools = computed(() => POOL_ORDER.filter(k => props.analysis.pools[k]))
@@ -195,6 +195,11 @@ h2 { margin: 0; font-size: 16px; font-weight: 600; color: #303133 }
 @media (max-width: 760px) {
   .row, .scale { grid-template-columns: 120px minmax(0, 1fr) 28px 140px }
   .date, .c-date { display: none }
+}
+/* phone width (the shared HTML page): keep some bar visible */
+@media (max-width: 480px) {
+  .row, .scale { grid-template-columns: 96px minmax(48px, 1fr) 26px 100px; gap: 6px }
+  .scale { display: none }
 }
 /* both reserve a scrollbar gutter so the scale lines up with the scrolling rows */
 .scale { padding: 0 4px 6px; font-size: 11px; color: #909399; overflow: hidden; scrollbar-gutter: stable }
