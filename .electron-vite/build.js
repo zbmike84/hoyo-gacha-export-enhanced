@@ -70,7 +70,7 @@ function unionBuild() {
         process.exit(1)
     })
 
-    build(shareOptions).then(res => {
+    Promise.all(shareOptions.map(o => build(o))).then(res => {
         results += `${doneLog}Share page viewer build success` + '\n\n'
         m.success('share')
     }).catch(err => {

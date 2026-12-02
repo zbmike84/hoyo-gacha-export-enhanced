@@ -3,7 +3,7 @@
     <div class="bar">
       <p class="sub">{{ fmt(text.collection.summary, { n: items.length, f: items.filter(e => e.cons === 6).length, p: totalPulls.toLocaleString() }) }}</p>
       <div class="tools">
-        <el-select v-model="adding" size="small" filterable clearable :placeholder="text.collection.add" class="add" @change="add">
+        <el-select v-if="!readonly" v-model="adding" size="small" filterable clearable :placeholder="text.collection.add" class="add" @change="add">
           <el-option v-for="c of addable" :key="c.id" :label="c.name" :value="c.id"></el-option>
         </el-select>
         <el-radio-group v-model="sort" size="small">
@@ -13,7 +13,7 @@
         </el-radio-group>
       </div>
     </div>
-    <p class="sub hint">{{ text.collection.hint }}</p>
+    <p v-if="!readonly" class="sub hint">{{ text.collection.hint }}</p>
     <div class="grid">
       <div v-for="e of sorted" :key="e.itemId || e.name" class="card">
         <div class="top">
@@ -41,7 +41,11 @@
         </div>
         <div v-if="e.otherCopies && e.upCopies" class="line m">{{ fmt(text.collection.other, { k: e.otherCopies }) }}</div>
         <div v-if="e.first" class="line m date">{{ e.first.slice(0, 10) }}<template v-if="e.last.slice(0, 10) !== e.first.slice(0, 10)"> – {{ e.last.slice(0, 10) }}</template></div>
-        <div class="gift" :class="{ set: e.extraCopies }">
+        <div v-if="readonly" class="gift set" v-show="e.extraCopies">
+          <span>{{ text.collection.extraLabel }}</span>
+          <b>{{ e.extraCopies }}</b>
+        </div>
+        <div v-else class="gift" :class="{ set: e.extraCopies }">
           <span>{{ text.collection.extraLabel }}</span>
           <button type="button" :disabled="!e.extraCopies" :aria-label="`${text.collection.extraLabel} −1`" @click="set(e, e.extraCopies - 1)">−</button>
           <b>{{ e.extraCopies }}</b>
@@ -56,7 +60,8 @@
 import { ref, computed } from 'vue'
 import { fmt } from '../analysisUi'
 
-const props = defineProps({ items: Array, icons: Object, text: Object, characters: Array })
+// readonly: the shared HTML page, where there is nowhere to store copies from other sources
+const props = defineProps({ items: Array, icons: Object, text: Object, characters: Array, readonly: Boolean })
 const emit = defineEmits(['set-extra'])
 const sort = ref('recent')
 const adding = ref('')

@@ -211,5 +211,10 @@
   "ui.analysis.collection.sortPulls": "抽数",
   "ui.analysis.collection.extraLabel": "其他途径",
   "ui.analysis.collection.add": "添加其他途径获得的代理人",
-  "ui.analysis.collection.onlyExtra": "只通过其他途径获得"
+  "ui.analysis.collection.onlyExtra": "只通过其他途径获得",
+  "ui.button.html": "保存为网页 (HTML)",
+  "ui.share.heading": "绝区零调频记录",
+  "ui.share.meta": "UID {uid} · 记录更新于 {t}",
+  "ui.share.footer": "由 HoYo Gacha Export 生成于 {t}。所有数据都在这个文件里，离线也能打开。",
+  "ui.share.saved": "已保存：{f}"
 }
