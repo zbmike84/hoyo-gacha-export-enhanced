@@ -27,13 +27,20 @@ if (raw.timezone !== 'UTC+8' || !Array.isArray(raw.banners)) throw new Error('un
 const idJson = JSON.parse(await fs.readFile(path.join(root, 'src/games/zzz/idJson.json'), 'utf8'))
 const nameToId = new Map(Object.entries(idJson['zh-cn']).map(([id, v]) => [v.name, id]))
 
+// banners upstream doesn't list yet (src/games/zzz/data/banner-extra.json); dropped once it does
+const extra = JSON.parse(await fs.readFile(path.join(root, 'src/games/zzz/data/banner-extra.json'), 'utf8'))
+const upKey = b => b.channel + ':' + [...b.up].sort().join('/')
+const listed = new Set(raw.banners.map(upKey))
+const pending = extra.banners.filter(b => !listed.has(upKey(b)))
+for (const b of extra.banners) if (listed.has(upKey(b))) console.log(`upstream now lists ${b.version} ${b.title}; drop it from banner-extra.json`)
+
 const problems = []
-const banners = raw.banners.map((b, i) => {
+const banners = [...raw.banners, ...pending].map((b, i) => {
   if (!['character', 'engine'].includes(b.channel)) problems.push(`unknown channel ${b.channel} in ${b.title}`)
   // several selectable rate-ups = 独家重映 / 音擎回响 (gacha types 102 / 103)
   const rerun = b.up.length > 1
   const up5 = b.up.map(n => {
-    const id = nameToId.get(n)
+    const id = b.ids?.[n] ?? nameToId.get(n)
     if (!id) problems.push(`${b.version} ${b.phase} ${b.title}: no item id for "${n}" (update src/idJson.json)`)
     return id
   }).filter(Boolean)

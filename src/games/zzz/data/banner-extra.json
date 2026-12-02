@@ -1,0 +1,9 @@
+{
+  "note": "Banners not yet in quantulr/hoyo-gacha, merged by scripts/zzz/gen-banners.mjs. An entry is dropped once upstream lists the same channel and rate-ups. ids map rate-up names that src/idJson.json doesn't know yet. Source: 3.4 限时频段 announcement (https://news.17173.com/content/12012026/221646412.shtml).",
+  "banners": [
+    { "version": "3.4", "phase": "上半", "channel": "character", "title": "「燃夜为昼」独家频段", "start": "2026-12-02 11:00:00", "end": "2027-01-12 14:59:59", "up": ["挽昼"], "ids": { "挽昼": "1601" } },
+    { "version": "3.4", "phase": "上半", "channel": "character", "title": "「璨光清音」独家频段", "start": "2026-12-02 11:00:00", "end": "2027-01-12 14:59:59", "up": ["知更鸟"], "ids": { "知更鸟": "1661" } },
+    { "version": "3.4", "phase": "上半", "channel": "engine", "title": "「蜃炎梦火」音擎频段", "start": "2026-12-02 11:00:00", "end": "2027-01-12 14:59:59", "up": ["蜃炎梦火"], "ids": { "蜃炎梦火": "14160" } },
+    { "version": "3.4", "phase": "上半", "channel": "engine", "title": "「星韵流彩」音擎频段", "start": "2026-12-02 11:00:00", "end": "2027-01-12 14:59:59", "up": ["星韵流彩"], "ids": { "星韵流彩": "14166" } }
+  ]
+}
