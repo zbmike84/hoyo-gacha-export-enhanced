@@ -119,8 +119,10 @@ const importUIGF = async () => {
       let idTargetLangJson = idJson[targetLang]
 
       uidData.list.forEach(recordEntry => {
+        // items newer than idJson keep the file's own name/type/rank
+        const known = idTargetLangJson?.[recordEntry.item_id]
         let rank_type
-        if (idTargetLangJson?.[recordEntry.item_id].rank_type) rank_type = String(idTargetLangJson[recordEntry.item_id].rank_type)
+        if (known?.rank_type) rank_type = String(known.rank_type)
         else rank_type = recordEntry.rank_type
         resultTemp.push({
           gacha_id: recordEntry.gacha_id,
@@ -128,8 +130,8 @@ const importUIGF = async () => {
           item_id: recordEntry.item_id,
           count: recordEntry.count ?? "1",
           time: convertTimeZone(recordEntry.time, uidData.timezone, region_time_zone),
-          name: idTargetLangJson?.[recordEntry.item_id].name ?? recordEntry.name,
-          item_type: idTargetLangJson?.[recordEntry.item_id].item_type ?? recordEntry.item_type,
+          name: known?.name ?? recordEntry.name,
+          item_type: known?.item_type ?? recordEntry.item_type,
           rank_type: rank_type,
           id: recordEntry.id
         })

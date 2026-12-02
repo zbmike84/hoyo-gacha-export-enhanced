@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/quantulr/hoyo-gacha (assets/zzz-banners.json, main, MIT); data from https://wiki.biligame.com/zzz/调频",
  "upstreamUpdated": "2026-11-11",
- "generatedAt": "2026-11-14T15:05:50.004Z",
+ "generatedAt": "2026-12-02T13:08:13.356Z",
  "banners": [
   {
    "id": 0,
@@ -2791,6 +2791,82 @@
    "start": "2026-11-11 12:00:00",
    "startLocal": true,
    "end": "2026-12-01 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 146,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「燃夜为昼」独家频段",
+   "up5": [
+    "1601"
+   ],
+   "names": {
+    "1601": "挽昼"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 147,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「璨光清音」独家频段",
+   "up5": [
+    "1661"
+   ],
+   "names": {
+    "1661": "知更鸟"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 148,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「蜃炎梦火」音擎频段",
+   "up5": [
+    "14160"
+   ],
+   "names": {
+    "14160": "蜃炎梦火"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 149,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「星韵流彩」音擎频段",
+   "up5": [
+    "14166"
+   ],
+   "names": {
+    "14166": "星韵流彩"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
    "endLocal": true
   }
  ]
