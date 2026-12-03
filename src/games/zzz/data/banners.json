@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/quantulr/hoyo-gacha (assets/zzz-banners.json, main, MIT); data from https://wiki.biligame.com/zzz/调频",
- "upstreamUpdated": "2026-11-11",
- "generatedAt": "2026-11-14T15:05:50.004Z",
+ "upstreamUpdated": "2026-12-03",
+ "generatedAt": "2026-12-03T06:06:29.761Z",
  "banners": [
   {
    "id": 0,
@@ -2791,6 +2791,158 @@
    "start": "2026-11-11 12:00:00",
    "startLocal": true,
    "end": "2026-12-01 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 146,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「燃夜为昼」041-1期独家频段",
+   "up5": [
+    "1601"
+   ],
+   "names": {
+    "1601": "挽昼"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 147,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「璨光清音」041-2期独家频段",
+   "up5": [
+    "1661"
+   ],
+   "names": {
+    "1661": "知更鸟"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 148,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「蜃炎梦火」041-1期音擎频段",
+   "up5": [
+    "14160"
+   ],
+   "names": {
+    "14160": "蜃炎梦火"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 149,
+   "version": "3.4",
+   "phase": "上半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「星韵流彩」041-2期音擎频段",
+   "up5": [
+    "14166"
+   ],
+   "names": {
+    "14166": "星韵流彩"
+   },
+   "start": "2026-12-02 11:00:00",
+   "startLocal": false,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 150,
+   "version": "3.4",
+   "phase": "下半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「向终幕的夜曲」独家频段",
+   "up5": [
+    "1651"
+   ],
+   "names": {
+    "1651": "卡芙卡"
+   },
+   "start": "2027-01-01 12:00:00",
+   "startLocal": true,
+   "end": "2027-01-21 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 151,
+   "version": "3.4",
+   "phase": "下半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「蛛蜕遗歌」音擎频段",
+   "up5": [
+    "14165"
+   ],
+   "names": {
+    "14165": "蛛蜕遗歌"
+   },
+   "start": "2027-01-01 12:00:00",
+   "startLocal": true,
+   "end": "2027-01-21 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 152,
+   "version": "3.4",
+   "phase": "下半",
+   "channel": "character",
+   "rerun": false,
+   "gachaType": "2",
+   "title": "「爱丽丝」独家重映",
+   "up5": [
+    "1401"
+   ],
+   "names": {
+    "1401": "爱丽丝"
+   },
+   "start": "2027-01-01 12:00:00",
+   "startLocal": true,
+   "end": "2027-01-12 14:59:59",
+   "endLocal": true
+  },
+  {
+   "id": 153,
+   "version": "3.4",
+   "phase": "下半",
+   "channel": "engine",
+   "rerun": false,
+   "gachaType": "3",
+   "title": "「十方锻星」音擎回响",
+   "up5": [
+    "14140"
+   ],
+   "names": {
+    "14140": "十方锻星"
+   },
+   "start": "2027-01-01 12:00:00",
+   "startLocal": true,
+   "end": "2027-01-12 14:59:59",
    "endLocal": true
   }
  ]
