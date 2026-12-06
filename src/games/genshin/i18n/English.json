@@ -210,5 +210,19 @@
   "ui.analysis.collection.sortPulls": "Pulls",
   "ui.analysis.collection.extraLabel": "Other sources",
   "ui.analysis.collection.add": "Add a character from other sources",
-  "ui.analysis.collection.onlyExtra": "Only from other sources"
+  "ui.analysis.collection.onlyExtra": "Only from other sources",
+  "ui.analysis.collection.sigSummary": "{s} with signature · {m} at 6+5",
+  "ui.analysis.collection.notOwned": "Not owned",
+  "ui.analysis.collection.refine": "R{n}",
+  "ui.analysis.collection.noSig": "No signature",
+  "ui.analysis.collection.weaponOnly": "Signature weapon only",
+  "ui.analysis.collection.sigPulls": "{n} pulls · {u} rate-up",
+  "ui.analysis.collection.total": "{n} total",
+  "ui.analysis.collection.totalTip": "Character + signature weapon pulls (the \"Pulls\" sort uses this). The Epitomized Path target isn't in the records, so a rate-up weapon counts for its owner.",
+  "ui.analysis.ledger.phaseTab": "By phase",
+  "ui.analysis.ledger.phaseHint": "One group per banner phase: characters (incl. Wish-2) left, weapons right, newest first. Bar length = pulls taken. Chronicled Wish is grouped separately.",
+  "ui.analysis.ledger.phaseChar": "Character",
+  "ui.analysis.ledger.phaseEngine": "Weapon",
+  "ui.analysis.ledger.phaseNone": "No pulls",
+  "ui.analysis.ledger.fullShort": "Full"
 }

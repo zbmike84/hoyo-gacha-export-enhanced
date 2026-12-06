@@ -36,7 +36,9 @@ function versionIndex(bannerData) {
   return [...first].sort((a, b) => (a[1] < b[1] ? -1 : 1))
 }
 
-export function analyse(account, bannerData, { extras = {} } = {}) {
+// signatures: data/signatures.json .signatures (signature weapon per limited character; Genshin
+// has no id rule, so it's a hand-kept table), passed in so this module also runs under Node
+export function analyse(account, bannerData, { extras = {}, signatures = {} } = {}) {
   const { pools, issues } = judge(account.result, bannerData, { lang: account.lang, uid: account.uid })
 
   // pulls and 5★ per game version (records between banners count toward the previous version)
@@ -83,6 +85,6 @@ export function analyse(account, bannerData, { extras = {} } = {}) {
   const characters = Object.entries(bannerData.items).filter(([, v]) => v.r === 5 && v.t === 'c')
     .map(([id]) => ({ id, name: names[id] || bannerData.names.en[id] || id }))
   const nameOf = id => characters.find(c => c.id === id)?.name
-  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf)
+  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf, signatures)
   return { pools, issues, rate, radiance, versions: perVersionSorted, collection, characters }
 }

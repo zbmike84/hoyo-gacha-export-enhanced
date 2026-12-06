@@ -33,10 +33,25 @@ const toMs = t => Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10), 
 function prepareBanners(bannerData, uid) {
   const shift = (serverOffset(uid) - 8) * 3600e3
   const byKind = { character: [], weapon: [], chronicled: [] }
+  // phase within a version (1, 2, ...): the order of the event banners' start times;
+  // chronicled wishes take the phase that had started by then
+  const starts = new Map()
+  for (const b of bannerData.banners) {
+    if (b.kind === 'chronicled') continue
+    if (!starts.has(b.version)) starts.set(b.version, new Set())
+    starts.get(b.version).add(b.start)
+  }
+  for (const [v, set] of starts) starts.set(v, [...set].sort())
+  const phaseOf = b => {
+    const list = starts.get(b.version) || []
+    let n = 0
+    for (const s of list) if (s <= b.start) n++
+    return Math.max(1, n)
+  }
   for (const b of bannerData.banners) {
     // tz=false: paimon writes the time in UTC+8; convert to the account's server time
     const s = toMs(b.start) + (b.tz ? 0 : shift), e = toMs(b.end) + (b.tz ? 0 : shift)
-    byKind[b.kind]?.push({ ...b, s, e })
+    byKind[b.kind]?.push({ ...b, s, e, phase: phaseOf(b) })
   }
   return byKind
 }
@@ -78,7 +93,8 @@ export function judge(result, bannerData, { lang = 'zh-cn', uid = '' } = {}) {
         f.note = `${hit.length} banners match`; issues.push({ pool: key, ...f }); continue
       }
       const b = hit[0]
-      f.banner = { version: b.version, name: b.name, start: b.start, end: b.end }
+      f.banner = { version: b.version, phase: b.phase, name: b.name, start: b.start, end: b.end }
+      if (kind === 'chronicled') f.isWeapon = bannerData.items?.[f.itemId]?.t === 'w'
       // the 5★ history groups by this key; a loss and its guarantee can land in different groups
       f.bannerKey = `${b.start}|${f.gachaType}`
       if (kind === 'character') {

@@ -110,3 +110,27 @@ test('a loss and the guarantee it paid for are linked across banners', () => {
   assert.notEqual(lose.bannerKey, guar.bannerKey)
   assert.equal(open.guaranteeTo, undefined)
 })
+
+test('signature table: every pair ran on concurrent banners, no weapon has two owners', async () => {
+  const { readFileSync } = await import('node:fs')
+  const rd = f => JSON.parse(readFileSync(new URL(`../../src/games/genshin/data/${f}`, import.meta.url)))
+  const { banners } = rd('banners.json'), { signatures } = rd('signatures.json')
+  const ms = t => Date.parse(`${t.replace(' ', 'T')}Z`)
+  const limited = new Set(banners.filter(b => b.kind === 'character').flatMap(b => b.up5))
+  for (const [c, w] of Object.entries(signatures)) {
+    assert.ok(limited.has(c), `${c} is not a limited character`)
+    const together = banners.some(cb => cb.kind === 'character' && cb.up5.includes(c) && banners.some(wb =>
+      wb.kind === 'weapon' && wb.up5.includes(w) && ms(wb.start) < ms(cb.end) && ms(cb.start) < ms(wb.end)))
+    assert.ok(together, `${c} and ${w} never ran at the same time`)
+  }
+  assert.equal(new Set(Object.values(signatures)).size, Object.keys(signatures).length)
+})
+
+test('phase numbers follow the start times within a version', async () => {
+  const { readFileSync } = await import('node:fs')
+  const data = JSON.parse(readFileSync(new URL('../../src/games/genshin/data/banners.json', import.meta.url)))
+  // one 5★ in each half of 5.3
+  const r = new Map([['301', [['2025-01-02 10:00:00', 'x', 'c', 5, '301', '1'], ['2025-01-22 10:00:00', 'y', 'c', 5, '301', '2']]]])
+  const { pools } = judge(r, data, { lang: 'en-us', uid: '100000000' })
+  assert.deepEqual(pools['301'].fives.map(f => `${f.banner.version}-${f.banner.phase}`), ['5.3-1', '5.3-2'])
+})
