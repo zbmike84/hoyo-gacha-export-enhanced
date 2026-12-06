@@ -7,6 +7,7 @@
     <div v-if="analysis" class="flex flex-col gap-4">
       <status-tiles :analysis="analysis" :typeMap="typeMap" :text="aText"></status-tiles>
       <luck-summary :analysis="analysis" :typeMap="typeMap" :text="aText"></luck-summary>
+      <collection-grid v-if="analysis.collection?.length" :items="analysis.collection" :icons="data.icons" :text="aText" readonly></collection-grid>
       <pity-ledger :analysis="analysis" :typeMap="typeMap" :text="aText" :icons="data.icons" readonly></pity-ledger>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <pity-distribution :analysis="analysis" :typeMap="typeMap" :text="aText"></pity-distribution>
@@ -34,6 +35,7 @@ import PityLedger from '../renderer/components/PityLedger.vue'
 import PityDistribution from '../renderer/components/PityDistribution.vue'
 import LuckPanel from '../renderer/components/LuckPanel.vue'
 import VersionChart from '../renderer/components/VersionChart.vue'
+import CollectionGrid from '../renderer/components/CollectionGrid.vue'
 import GachaDetail from '../renderer/components/GachaDetail.vue'
 import { analyse } from '../renderer/analysis.js'
 import { fmt } from '../renderer/analysisUi'
