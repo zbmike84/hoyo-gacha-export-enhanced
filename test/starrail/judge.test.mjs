@@ -3,7 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { judge, winRate } from '../../src/games/starrail/renderer/judge.js'
 import { fiftyLuck, speedLuck, expectedUpAverage, upAverage, tierOf } from '../../src/games/starrail/renderer/luck.js'
-import { pityModel } from '../../src/games/starrail/renderer/analysis.js'
+import { pityModel, signatures } from '../../src/games/starrail/renderer/analysis.js'
+import { readFileSync } from 'node:fs'
 
 const data = {
   banners: [
@@ -93,4 +94,18 @@ test('a loss and the guarantee it paid for are linked across concurrent banners'
   assert.equal(lose.guaranteeTo.key, '2002')
   assert.equal(guar.guaranteeFrom.key, '2001')
   assert.equal(open.guaranteeTo, undefined)
+})
+
+test('every limited character gets one signature light cone from the gacha_id + 1000 rule', () => {
+  // the bundled snapshot, flattened the way main/banners.js normalize() does it
+  const raw = JSON.parse(readFileSync(new URL('../../src/games/starrail/data/polyxia-starrail.json', import.meta.url)))
+  const KIND = { character_event: 'character', collab_character: 'character', light_cone_event: 'lightcone', collab_light_cone: 'lightcone' }
+  const banners = raw.banners.filter(b => b.gachaIds?.length).map(b => ({
+    gachaIds: b.gachaIds.map(String), kind: KIND[b.poolType] || 'standard', up5: b.featured.fiveStar.map(x => String(x.itemId)),
+  }))
+  const sig = signatures({ banners })
+  const limited = new Set(banners.filter(b => b.kind === 'character').flatMap(b => b.up5))
+  assert.deepEqual([...limited].filter(id => !sig[id]), [])
+  assert.equal(new Set(Object.values(sig)).size, limited.size)   // no light cone shared by two characters
+  assert.equal(sig['1102'], '23001')   // 希儿 -> 于夜色中
 })

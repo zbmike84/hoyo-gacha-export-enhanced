@@ -137,6 +137,7 @@ h2 { margin: 0; font-size: 16px; font-weight: 600; color: #303133 }
 .sigline { display: flex; align-items: center; gap: 6px; min-width: 0 }
 .wi { width: 20px; height: 20px; border-radius: 4px; background: #f0f2f5; flex: none; object-fit: contain }
 .wn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #303133 }
+.sigline .m { flex: none; white-space: nowrap }
 .extra { color: #b88230; font-weight: 600 }
 .line { font-size: 12px; color: #606266; font-variant-numeric: tabular-nums }
 .line b { color: #303133; font-size: 14px }

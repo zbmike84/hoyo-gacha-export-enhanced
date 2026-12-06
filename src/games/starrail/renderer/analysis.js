@@ -31,6 +31,23 @@ const verKey = v => v.split('.').map(Number)
 const verCmp = (a, b) => { const x = verKey(a), y = verKey(b); return x[0] - y[0] || (x[1] || 0) - (y[1] || 0) }
 
 // idJson: src/idJson.json (passed in, so this module also runs under Node for tests)
+// Signature light cone of every limited character: each character warp's light cone warp has
+// the gacha_id 1000 higher (2142 -> 3142), with that character's light cone as its one 5★.
+// Holds for every banner so far (test/starrail/judge.test.mjs); a banner that breaks it is skipped.
+export function signatures(bannerData) {
+  const byGacha = new Map()
+  for (const b of bannerData.banners) for (const g of b.gachaIds || []) byGacha.set(String(g), b)
+  const out = {}
+  for (const b of bannerData.banners) {
+    if (b.kind !== 'character' || b.up5.length !== 1) continue
+    for (const g of b.gachaIds || []) {
+      const w = byGacha.get(String(Number(g) + 1000))
+      if (w?.kind === 'lightcone' && w.up5.length === 1) out[b.up5[0]] = w.up5[0]
+    }
+  }
+  return out
+}
+
 export function analyse(account, bannerData, { extras = {}, idJson = {} } = {}) {
   const { pools, issues } = judge(account.result, bannerData)
 
@@ -82,6 +99,6 @@ export function analyse(account, bannerData, { extras = {}, idJson = {} } = {}) 
   const characters = Object.entries(names).filter(([id, v]) => id.length === 4 && !id.startsWith('8') && String(v.rank_type) === '5')
     .map(([id, v]) => ({ id, name: v.name }))
   const nameOf = id => characters.find(c => c.id === id)?.name
-  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf)
+  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf, signatures(bannerData))
   return { pools, issues, rate, radiance: null, versions, collection, characters }
 }

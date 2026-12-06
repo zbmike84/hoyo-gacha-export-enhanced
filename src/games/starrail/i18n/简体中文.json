@@ -214,5 +214,20 @@
   "ui.share.heading": "星穹铁道跃迁记录",
   "ui.share.meta": "UID {uid} · 记录更新于 {t}",
   "ui.share.footer": "由 HoYo Gacha Export 生成于 {t}。所有数据都在这个文件里，离线也能打开。",
-  "ui.share.saved": "已保存：{f}"
+  "ui.share.saved": "已保存：{f}",
+  "ui.analysis.collection.sigSummary": "有专武 {s} 个 · 6+5 满配 {m} 个",
+  "ui.analysis.collection.notOwned": "未拥有",
+  "ui.analysis.collection.refine": "叠影{n}",
+  "ui.analysis.collection.noSig": "无专武",
+  "ui.analysis.collection.weaponOnly": "只抽了专武",
+  "ui.analysis.collection.sigPulls": "{n} 抽 · {u} 个 UP",
+  "ui.analysis.collection.total": "共 {n} 抽",
+  "ui.analysis.collection.totalTip": "角色 + 专武一共花的抽数（排序“抽数”按这个排）",
+  "ui.analysis.ledger.phaseTab": "按期",
+  "ui.analysis.ledger.phaseHint": "每期一组，左边角色、右边光锥，最新在上。条长 = 本次用了几抽。联动跃迁单独成组。",
+  "ui.analysis.ledger.phaseChar": "角色",
+  "ui.analysis.ledger.phaseEngine": "光锥",
+  "ui.analysis.ledger.phaseNone": "没抽",
+  "ui.analysis.ledger.fullShort": "吃满",
+  "ui.analysis.ledger.phaseCollab": "联动"
 }

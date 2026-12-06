@@ -214,5 +214,20 @@
   "ui.share.heading": "Star Rail warp history",
   "ui.share.meta": "UID {uid} · records updated {t}",
   "ui.share.footer": "Made with HoYo Gacha Export on {t}. All data is inside this file; it works offline.",
-  "ui.share.saved": "Saved: {f}"
+  "ui.share.saved": "Saved: {f}",
+  "ui.analysis.collection.sigSummary": "{s} with signature · {m} at 6+5",
+  "ui.analysis.collection.notOwned": "Not owned",
+  "ui.analysis.collection.refine": "S{n}",
+  "ui.analysis.collection.noSig": "No signature",
+  "ui.analysis.collection.weaponOnly": "Signature light cone only",
+  "ui.analysis.collection.sigPulls": "{n} pulls · {u} rate-up",
+  "ui.analysis.collection.total": "{n} total",
+  "ui.analysis.collection.totalTip": "Character + signature light cone pulls (the \"Pulls\" sort uses this)",
+  "ui.analysis.ledger.phaseTab": "By phase",
+  "ui.analysis.ledger.phaseHint": "One group per banner phase: characters left, light cones right, newest first. Bar length = pulls taken. Collab warps are grouped separately.",
+  "ui.analysis.ledger.phaseChar": "Character",
+  "ui.analysis.ledger.phaseEngine": "Light cone",
+  "ui.analysis.ledger.phaseNone": "No pulls",
+  "ui.analysis.ledger.fullShort": "Full",
+  "ui.analysis.ledger.phaseCollab": "Collab"
 }
