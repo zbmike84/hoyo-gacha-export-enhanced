@@ -39,7 +39,9 @@
                 :title="fmt(aText.issues, { n: analysis.issues.length })"></el-alert>
       <status-tiles :analysis="analysis" :typeMap="typeMap" :text="aText"></status-tiles>
       <luck-summary :analysis="analysis" :typeMap="typeMap" :text="aText"></luck-summary>
-      <pity-ledger :analysis="analysis" :typeMap="typeMap" :text="aText" :icons="state.icons" @set-extra="setExtra"></pity-ledger>
+      <collection-grid v-if="analysis.collection?.length" :items="analysis.collection" :characters="analysis.characters" :icons="state.icons" :text="aText"
+                       @set-extra="setExtra"></collection-grid>
+      <pity-ledger :analysis="analysis" :typeMap="typeMap" :text="aText" :icons="state.icons"></pity-ledger>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <pity-distribution :analysis="analysis" :typeMap="typeMap" :text="aText"></pity-distribution>
         <luck-panel :analysis="analysis" :text="aText"></luck-panel>
@@ -93,9 +95,11 @@ import PityDistribution from './components/PityDistribution.vue'
 import LuckPanel from './components/LuckPanel.vue'
 import VersionChart from './components/VersionChart.vue'
 import LuckSummary from './components/LuckSummary.vue'
+import CollectionGrid from './components/CollectionGrid.vue'
 import { analyse } from './analysis'
 import { fmt } from './analysisUi'
 import bannerData from '../data/banners.json'
+import signatureData from '../data/signatures.json'
 import Setting from './components/Setting.vue'
 import gachaDetail from './gachaDetail'
 import { version } from '../../../../package.json'
@@ -175,7 +179,7 @@ const analysis = computed(() => {
   const data = state.dataMap.get(state.current)
   if (!data) return null
   try {
-    return analyse(data, bannerData, { extras: state.extras[state.current] || {} })
+    return analyse(data, bannerData, { extras: state.extras[state.current] || {}, signatures: signatureData.signatures })
   } catch (e) {
     console.error(e)
     return null
