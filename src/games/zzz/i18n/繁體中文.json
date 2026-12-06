@@ -106,5 +106,10 @@
   "ui.extra.findCacheFolder": "如果點「打開緩存文件夾」按鈕沒有反應，可以手動找到遊戲的網頁緩存文件夾，目錄為「你的遊戲安裝路徑/ZenlessZoneZero_Data/webCaches/Cache/」",
   "ui.extra.urlCopied": "網頁鏈接已復製",
   "ui.extra.apiUrlCopied": "API鏈接已復製",
-  "ui.uigf.title": "請選擇要導出的UID"
+  "ui.uigf.title": "請選擇要導出的UID",
+  "ui.button.html": "儲存為網頁 (HTML)",
+  "ui.share.heading": "絕區零調頻紀錄",
+  "ui.share.meta": "UID {uid} · 紀錄更新於 {t}",
+  "ui.share.footer": "由 HoYo Gacha Export 產生於 {t}。所有資料都在這個檔案裡，離線也能開啟。",
+  "ui.share.saved": "已儲存：{f}"
 }

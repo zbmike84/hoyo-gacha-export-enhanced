@@ -1,6 +1,6 @@
 {
   "name": "hoyo-gacha-export-enhanced",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "main": "./dist/electron/main/main.js",
   "author": "zbmike84",
   "homepage": "https://github.com/zbmike84/hoyo-gacha-export-enhanced",
@@ -15,6 +15,7 @@
     "build:mac": "cross-env BUILD_TARGET=clean node .electron-vite/build.js  && electron-builder --mac",
     "build:dir": "cross-env BUILD_TARGET=clean node .electron-vite/build.js  && electron-builder --dir",
     "build:clean": "cross-env BUILD_TARGET=onlyClean node .electron-vite/build.js",
+    "build:share": "node -e \"(async () => { for (const c of require('./.electron-vite/vite.share.config.js')) await require('vite').build(c) })()\"",
     "build:web": "cross-env BUILD_TARGET=web node .electron-vite/build.js",
     "dev:web": "cross-env TARGET=web node .electron-vite/dev-runner.js",
     "start": "electron ./src/main/main.js",

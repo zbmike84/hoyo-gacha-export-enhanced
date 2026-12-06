@@ -2,6 +2,7 @@
 require('./getData')
 require('./bridge')
 require('./excel')
+require('./share')
 require('./UIGFJson')
 require('./icons')
 require('./collectionExtra')

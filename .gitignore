@@ -11,6 +11,7 @@ build/latest.yml
 build/builder-effective-config.yaml
 dist/electron/main
 dist/electron/renderer
+dist/electron/share
 dist/web
 userData
 npm-debug.log*

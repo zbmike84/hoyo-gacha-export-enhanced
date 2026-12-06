@@ -224,5 +224,10 @@
   "ui.analysis.ledger.phaseChar": "Character",
   "ui.analysis.ledger.phaseEngine": "Weapon",
   "ui.analysis.ledger.phaseNone": "No pulls",
-  "ui.analysis.ledger.fullShort": "Full"
+  "ui.analysis.ledger.fullShort": "Full",
+  "ui.button.html": "Save as web page (HTML)",
+  "ui.share.heading": "Genshin Impact wish history",
+  "ui.share.meta": "UID {uid} · records updated {t}",
+  "ui.share.footer": "Made with HoYo Gacha Export on {t}. All data is inside this file; it works offline.",
+  "ui.share.saved": "Saved: {f}"
 }
