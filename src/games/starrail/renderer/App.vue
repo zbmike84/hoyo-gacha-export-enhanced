@@ -56,7 +56,9 @@
                   :title="fmt(aText.issues, { n: analysis.issues.length })"></el-alert>
         <status-tiles :analysis="analysis" :typeMap="typeMap" :text="aText"></status-tiles>
         <luck-summary :analysis="analysis" :typeMap="typeMap" :text="aText"></luck-summary>
-        <pity-ledger :analysis="analysis" :typeMap="typeMap" :text="aText" :icons="state.icons" @set-extra="setExtra"></pity-ledger>
+        <collection-grid v-if="analysis.collection?.length" :items="analysis.collection" :characters="analysis.characters" :icons="state.icons" :text="aText"
+                         @set-extra="setExtra"></collection-grid>
+        <pity-ledger :analysis="analysis" :typeMap="typeMap" :text="aText" :icons="state.icons"></pity-ledger>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <pity-distribution :analysis="analysis" :typeMap="typeMap" :text="aText"></pity-distribution>
           <luck-panel :analysis="analysis" :text="aText"></luck-panel>
@@ -112,6 +114,7 @@ import PityLedger from './components/PityLedger.vue'
 import PityDistribution from './components/PityDistribution.vue'
 import LuckPanel from './components/LuckPanel.vue'
 import VersionChart from './components/VersionChart.vue'
+import CollectionGrid from './components/CollectionGrid.vue'
 import { analyse } from './analysis.js'
 import { fmt } from './analysisUi'
 import idJson from '../idJson.json'
