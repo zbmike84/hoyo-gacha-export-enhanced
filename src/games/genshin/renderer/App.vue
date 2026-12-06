@@ -4,6 +4,7 @@
       <div>
         <el-button type="primary" :icon="state.status === 'init' ? 'milk-tea': 'refresh-right'" class="focus:outline-none" :disabled="!allowClick()" plain @click="fetchData()" :loading="state.status === 'loading'">{{state.status === 'init' ? ui.button.load: ui.button.update}}</el-button>
         <el-button icon="folder-opened" @click="saveExcel" class="focus:outline-none" :disabled="!gachaData"  type="success" plain>{{ui.button.excel}}</el-button>
+        <el-button icon="document" @click="saveHtml" class="focus:outline-none" :disabled="!analysis" type="success" plain>{{ui.button.html}}</el-button>
         <el-tooltip v-if="detail && state.status !== 'loading'" :content="ui.hint.newAccount" placement="bottom">
           <el-button @click="newUser()" plain icon="plus"  class="focus:outline-none"></el-button>
         </el-tooltip>
@@ -87,7 +88,7 @@
 
 <script setup>
 import ipcRenderer from './ipc'
-import { reactive, computed, watch, onMounted } from 'vue'
+import { reactive, computed, watch, onMounted, toRaw } from 'vue'
 import GachaDetail from './components/GachaDetail.vue'
 import StatusTiles from './components/StatusTiles.vue'
 import PityLedger from './components/PityLedger.vue'
@@ -274,6 +275,36 @@ const getI18nData = async () => {
 
 const saveExcel = async () => {
   await ipcRenderer.invoke('SAVE_EXCEL')
+}
+
+// one .html with this account's records and analysis, to send to someone (main/share.js)
+const saveHtml = async () => {
+  const data = gachaData.value
+  const a = analysis.value
+  if (!data || !a) return
+  const ids = new Set([...Object.values(a.pools).flatMap(p => p.fives), ...a.collection].map(f => f.itemId).filter(Boolean))
+  const icons = Object.fromEntries(Object.entries(state.icons).filter(([id]) => ids.has(id)))
+  const { ui: u, symbol, excel } = state.i18n
+  const page = {
+    uid: data.uid,
+    time: data.time,
+    account: { uid: data.uid, lang: data.lang, result: [...toRaw(data.result)] },
+    banners: bannerData,
+    signatures: signatureData.signatures,
+    extras: state.extras[state.current] || {},
+    typeMap: [...typeMap.value],
+    hideNovice: !!state.config.hideNovice,
+    icons,
+    i18n: { ui: { analysis: u.analysis, data: u.data, share: u.share }, symbol, excel: { wish2: excel?.wish2 } },
+  }
+  try {
+    // plain JSON: reactive proxies can't cross IPC
+    const file = await ipcRenderer.invoke('SAVE_HTML', JSON.parse(JSON.stringify(page)))
+    if (file) ElMessage.success(fmt(u.share.saved, { f: file }))
+  } catch (e) {
+    console.error(e)
+    ElMessage.error(String(e.message || e))
+  }
 }
 
 const openCacheFolder = async () => {

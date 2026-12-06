@@ -109,7 +109,7 @@ import { fmt, resultInfo, legendFor, POOL_ORDER, esc, topText, TIER_COLORS } fro
 import { bannerSpeed, bannerEfficiency, fiftyLuck, upCosts, tierOf, FULL_PITY } from '../luck.js'
 import { pityModel, RADIANCE_SINCE } from '../analysis'
 
-const props = defineProps({ analysis: Object, typeMap: Map, text: Object, icons: Object })
+const props = defineProps({ analysis: Object, typeMap: Map, text: Object, icons: Object, readonly: Boolean })
 
 const pools = computed(() => POOL_ORDER.filter(k => props.analysis.pools[k]))
 const pool = ref('301')

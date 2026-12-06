@@ -9,7 +9,7 @@ function resolve(dir) {
     return join(__dirname, '..', dir)
 }
 
-const GAMES = ['starrail', 'zzz']
+const GAMES = ['starrail', 'zzz', 'genshin']
 
 module.exports = GAMES.map(game => defineConfig({
     mode: 'production',
