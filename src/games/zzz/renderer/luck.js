@@ -231,21 +231,39 @@ export function expectedUpAverage(kind) {
 // lists include standard characters, so they don't count).
 // extras: { itemId: copies } obtained outside wishes (gifts, exchanges), entered by hand; they
 // add to the constellation only. nameOf(itemId) names characters that have no wish copies.
-export function buildCollection(pools, isLimited, extras = {}, nameOf = id => id) {
+// signatures: { characterId: weaponId }; copies of those weapons from the weapon wish are
+// counted as `sig` on their character (refinement = copies, up to 5), so a card reads "6+5".
+// A signature weapon pulled without its character still gets an entry, with 0 copies.
+export function buildCollection(pools, isLimited, extras = {}, nameOf = id => id, signatures = {}) {
   const out = new Map()
-  const entry = f => {
-    if (!out.has(f.name)) out.set(f.name, { name: f.name, itemId: f.itemId, copies: 0, upCopies: 0, otherCopies: 0, pulls: 0, first: f.time, last: f.time })
-    const e = out.get(f.name)
-    if (f.time < e.first) e.first = f.time
-    if (f.time > e.last) e.last = f.time
+  const blank = (id, name) => ({ name, itemId: id, copies: 0, upCopies: 0, otherCopies: 0, pulls: 0, first: null, last: null })
+  const touch = (e, t) => {
+    if (!e.first || t < e.first) e.first = t
+    if (!e.last || t > e.last) e.last = t
     return e
   }
+  const entry = f => {
+    if (!out.has(f.itemId)) out.set(f.itemId, blank(f.itemId, f.name))
+    return touch(out.get(f.itemId), f.time)
+  }
+  const owner = new Map(Object.entries(signatures || {}).map(([c, w]) => [w, c]))
   for (const p of Object.values(pools)) {
     const charged = new Map()
-    if (p.kind === 'character') for (const c of upCosts(p.fives).costs) charged.set(c.f, c.cost)
+    if (p.kind === 'character' || p.kind === 'engine') for (const c of upCosts(p.fives).costs) charged.set(c.f, c.cost)
     for (const f of p.fives) {
+      if (p.kind === 'engine') {
+        const id = owner.get(f.itemId)
+        if (!id) continue
+        if (!out.has(id)) out.set(id, blank(id, nameOf(id) || id))
+        const e = touch(out.get(id), f.time)
+        const s = e.sig ||= { itemId: f.itemId, name: f.name, copies: 0, upCopies: 0, pulls: 0 }
+        s.copies++
+        if (charged.has(f)) { s.upCopies++; s.pulls += charged.get(f) }
+        continue
+      }
       if (!isLimited(f)) continue
       const e = entry(f)
+      // a weapon-only entry made earlier keeps the name from nameOf; the record's is the same
       e.copies++
       if (charged.has(f)) { e.upCopies++; e.pulls += charged.get(f) }
       else if (p.kind === 'chronicled' && (f.result === 'up' || f.result === 'up_guaranteed')) { e.upCopies++; e.pulls += f.pity }
@@ -254,16 +272,14 @@ export function buildCollection(pools, isLimited, extras = {}, nameOf = id => id
   }
   for (const [id, n] of Object.entries(extras || {})) {
     if (!(n > 0)) continue
-    let e = [...out.values()].find(x => x.itemId === id)
-    if (!e) {
-      e = { name: nameOf(id) || id, itemId: id, copies: 0, upCopies: 0, otherCopies: 0, pulls: 0, first: null, last: null }
-      out.set(`id:${id}`, e)
-    }
+    if (!out.has(id)) out.set(id, blank(id, nameOf(id) || id))
+    const e = out.get(id)
     e.extraCopies = n
     e.copies += n
   }
   return [...out.values()].map(e => ({
     ...e, extraCopies: e.extraCopies || 0,
-    cons: Math.min(6, e.copies - 1), extra: Math.max(0, e.copies - 7), avg: e.upCopies ? e.pulls / e.upCopies : null,
+    cons: e.copies ? Math.min(6, e.copies - 1) : null, extra: Math.max(0, e.copies - 7), avg: e.upCopies ? e.pulls / e.upCopies : null,
+    refine: e.sig ? Math.min(5, e.sig.copies) : 0, refineExtra: e.sig ? Math.max(0, e.sig.copies - 5) : 0,
   }))
 }

@@ -34,6 +34,12 @@ const verKey = v => v.split('.').map(Number)
 const verCmp = (a, b) => { const x = verKey(a), y = verKey(b); return x[0] - y[0] || (x[1] || 0) - (y[1] || 0) }
 const fmtMs = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ')
 
+// Every limited S-rank agent's signature W-Engine has the agent's id without its last digit
+// behind "14" (艾莲 1191 -> 深海访客 14119, 1301 -> 14130); every banner pair so far follows it,
+// which test/zzz/judge.test.mjs checks against the banner list.
+export const signatureOf = agentId => `14${String(agentId).slice(0, 3)}`
+const signaturesOf = ids => Object.fromEntries([...ids].map(id => [id, signatureOf(id)]))
+
 // idJson: src/idJson.json (passed in, so this module also runs under Node for tests)
 export function analyse(account, bannerData, { extras = {}, idJson = {} } = {}) {
   const tz = account.region_time_zone ?? 8
@@ -75,6 +81,6 @@ export function analyse(account, bannerData, { extras = {}, idJson = {} } = {}) 
   const characters = Object.entries(names).filter(([id, v]) => id.length === 4 && Number(v.rank_type) === 4)
     .map(([id, v]) => ({ id, name: v.name }))
   const nameOf = id => characters.find(c => c.id === id)?.name
-  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf)
+  const collection = buildCollection(pools, f => limited.has(f.itemId), extras, nameOf, signaturesOf(limited))
   return { pools, issues, rate, radiance: null, versions, collection, characters }
 }

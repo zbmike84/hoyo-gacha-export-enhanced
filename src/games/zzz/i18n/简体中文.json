@@ -211,5 +211,19 @@
   "ui.analysis.collection.sortPulls": "抽数",
   "ui.analysis.collection.extraLabel": "其他途径",
   "ui.analysis.collection.add": "添加其他途径获得的代理人",
-  "ui.analysis.collection.onlyExtra": "只通过其他途径获得"
+  "ui.analysis.collection.onlyExtra": "只通过其他途径获得",
+  "ui.analysis.collection.sigSummary": "有专武 {s} 个 · 6+5 满配 {m} 个",
+  "ui.analysis.collection.notOwned": "未拥有",
+  "ui.analysis.collection.refine": "精{n}",
+  "ui.analysis.collection.noSig": "无专武",
+  "ui.analysis.collection.weaponOnly": "只抽了专武",
+  "ui.analysis.collection.sigPulls": "{n} 抽 · {u} 个 UP",
+  "ui.analysis.ledger.phaseTab": "按期",
+  "ui.analysis.ledger.phaseHint": "每期一组，左边代理人、右边音擎，最新在上。条长 = 本次用了几抽。",
+  "ui.analysis.ledger.phaseChar": "代理人",
+  "ui.analysis.ledger.phaseEngine": "音擎",
+  "ui.analysis.ledger.phaseNone": "没抽",
+  "ui.analysis.ledger.fullShort": "吃满",
+  "ui.analysis.collection.total": "共 {n} 抽",
+  "ui.analysis.collection.totalTip": "代理人 + 专武一共花的抽数（排序“抽数”按这个排）"
 }

@@ -2,8 +2,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { judge, prepareBanners } from '../../src/games/zzz/renderer/judge.js'
-import { pityModel } from '../../src/games/zzz/renderer/analysis.js'
-import { fiftyLuck, bannerEfficiency, expectedUpAverage, upCosts } from '../../src/games/zzz/renderer/luck.js'
+import { pityModel, signatureOf } from '../../src/games/zzz/renderer/analysis.js'
+import { readFileSync } from 'node:fs'
+import { fiftyLuck, bannerEfficiency, expectedUpAverage, upCosts, buildCollection } from '../../src/games/zzz/renderer/luck.js'
 
 const B = (id, version, phase, gachaType, up5, start, end, extra = {}) => ({
   id, version, phase, gachaType, channel: gachaType === '3' || gachaType === '103' ? 'engine' : 'character',
@@ -85,4 +86,28 @@ test('models match the published consolidated rates', () => {
   const fives = [{ pity: 70, result: 'lose', time: '2024' }, { pity: 75, result: 'guaranteed', time: '2024' }]
   assert.deepEqual(upCosts(fives).costs.map(c => c.cost), [145])
   assert.ok(bannerEfficiency('character', fives).top > 0.5)
+})
+
+test('signature W-Engine ids follow the agent ids on every banner pair', () => {
+  const real = JSON.parse(readFileSync(new URL('../../src/games/zzz/data/banners.json', import.meta.url)))
+  const phases = new Map()
+  for (const b of real.banners) {
+    const k = `${b.version} ${b.phase}`
+    if (!phases.has(k)) phases.set(k, { c: new Set(), w: new Set() })
+    for (const id of b.up5) phases.get(k)[b.channel === 'character' ? 'c' : 'w'].add(id)
+  }
+  for (const [k, { c, w }] of phases) assert.deepEqual([...c].map(signatureOf).sort(), [...w].sort(), k)
+})
+
+test('collection: signature copies give the "+n", a weapon without its agent still shows', () => {
+  const up = (itemId, name, pity, result) => ({ itemId, name, pity, result, time: '2024-07-05 10:00:00' })
+  const pools = {
+    '2': { kind: 'character', fives: [up('1191', '艾莲', 70, 'lose'), up('1191', '艾莲', 60, 'guaranteed'), up('1191', '艾莲', 10, 'win')] },
+    '3': { kind: 'engine', fives: [up('14119', '深海访客', 50, 'up'), up('14001', '常驻', 40, 'off'), up('14124', '防暴者Ⅵ型', 20, 'up_guaranteed')] },
+  }
+  const c = buildCollection(pools, f => f.itemId.length === 4, {}, id => ({ 1241: '朱鸢' })[id], { 1191: '14119', 1241: '14124' })
+  const ellen = c.find(e => e.itemId === '1191'), zhu = c.find(e => e.itemId === '1241')
+  assert.deepEqual([ellen.cons, ellen.refine, ellen.pulls, ellen.sig.pulls], [2, 1, 140, 50])
+  assert.deepEqual([zhu.name, zhu.cons, zhu.refine, zhu.sig.pulls], ['朱鸢', null, 1, 60])
+  assert.equal(c.length, 2)
 })

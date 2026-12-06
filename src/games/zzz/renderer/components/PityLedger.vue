@@ -3,15 +3,53 @@
     <div class="head">
       <div>
         <h2>{{ text.ledger.title }}</h2>
-        <p class="sub">{{ text.ledger.hint }}</p>
+        <p class="sub">{{ pool === 'phase' ? text.ledger.phaseHint : text.ledger.hint }}</p>
       </div>
       <el-radio-group v-model="pool" size="small">
         <el-radio-button v-for="k of pools" :key="k" :label="k">{{ typeMap.get(k) || k }}</el-radio-button>
-        <el-radio-button v-if="analysis.collection?.length" label="collection">{{ text.collection.tab }}</el-radio-button>
+        <el-radio-button v-if="phases.length" label="phase">{{ text.ledger.phaseTab }}</el-radio-button>
       </el-radio-group>
     </div>
-    <collection-grid v-if="pool === 'collection'" :items="analysis.collection" :characters="analysis.characters" :icons="icons" :text="text"
-                     @set-extra="(id, n) => emit('set-extra', id, n)"></collection-grid>
+    <template v-if="pool === 'phase'">
+    <div class="legend">
+      <span v-for="[cls, label] of legend" :key="cls"><i class="dot" :class="cls"></i>{{ label }}</span>
+    </div>
+    <div ref="scroller" class="ledger" @pointermove="move" @pointerleave="hide" @scroll.passive="hide">
+      <template v-for="g of phases" :key="g.key">
+        <div class="ghead">
+          <span class="v">{{ g.label }}</span>
+          <span class="t">{{ text.ledger.upLabel }} {{ g.up.character.join(' / ') }}<template v-if="g.up.engine.length"> <span class="sep">|</span> {{ g.up.engine.join(' / ') }}</template></span>
+          <span v-if="g.luck.length" class="lk" :title="g.luckTip">
+            {{ text.fortune.effShort }}
+            <span v-for="l of g.luck" :key="l.side" class="lks">{{ l.label }}<i :style="{ background: TIER_COLORS[l.tier] }"></i>{{ text.tier[l.tier] }}</span>
+          </span>
+        </div>
+        <div class="pair">
+          <div v-for="side of ['character', 'engine']" :key="side" class="col">
+            <div v-for="f of g[side]" :key="f.id" class="row prow" tabindex="0" :data-id="f.id"
+                 @focus="focusTip($event, f)" @blur="hide">
+              <span class="name">
+                <img v-if="icons[f.itemId]" class="av" :src="icons[f.itemId]" alt="">
+                <span v-else class="av"></span>
+                <span class="nm" :title="f.name">{{ f.name }}</span>
+              </span>
+              <span class="track">
+                <i :class="info(f, side)[1]" :style="{ width: `${Math.min(1, f.pity / models[side].cap) * 100}%` }"></i>
+                <b :style="{ left: `${((models[side].soft - 1) / models[side].cap) * 100}%` }"></b>
+              </span>
+              <span class="p">{{ f.pity }}</span>
+              <span class="res">
+                <span class="pill"><i class="dot" :class="info(f, side)[1]"></i>{{ info(f, side)[0] }}</span>
+                <span v-if="crossOut(f)" class="cross">{{ fmt(text.ledger.guarOut, { up: upOf(crossOut(f)) }) }}</span>
+                <span v-if="crossIn(f)" class="cross">{{ fmt(text.ledger.guarIn, { up: upOf(crossIn(f)) }) }}</span>
+                <span v-if="phaseFull.has(f.id)" class="full" :title="fmt(text.ledger.fullPityTip, { n: phaseFull.get(f.id) })">{{ text.ledger.fullShort }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+    </template>
     <template v-else>
     <div class="legend">
       <span v-for="[cls, label] of legend" :key="cls"><i class="dot" :class="cls"></i>{{ label }}</span>
@@ -68,17 +106,15 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import CollectionGrid from './CollectionGrid.vue'
 import { fmt, resultInfo, legendFor, POOL_ORDER, esc, topText, TIER_COLORS } from '../analysisUi'
 import { bannerSpeed, bannerEfficiency, fiftyLuck, upCosts, tierOf, FULL_PITY } from '../luck.js'
 import { pityModel, RADIANCE_SINCE } from '../analysis'
 
 const props = defineProps({ analysis: Object, typeMap: Map, text: Object, icons: Object })
-const emit = defineEmits(['set-extra'])
 
 const pools = computed(() => POOL_ORDER.filter(k => props.analysis.pools[k]?.total))
 const pool = ref('2')
-watch(pools, ps => { if (!ps.includes(pool.value) && pool.value !== 'collection') pool.value = ps[0] }, { immediate: true })
+watch(pools, ps => { if (!ps.includes(pool.value) && pool.value !== 'phase') pool.value = ps[0] }, { immediate: true })
 const scroller = ref(null)
 watch(pool, () => { if (scroller.value) scroller.value.scrollTop = 0 })
 
@@ -94,7 +130,8 @@ const fullCost = computed(() => {
   for (const c of upCosts(p.fives).costs) if (c.cost >= FULL_PITY) m.set(c.f.id, c.cost)
   return m
 })
-const info = f => resultInfo(f, kind.value, props.text)
+const info = (f, k = kind.value) => resultInfo(f, k, props.text)
+const models = { character: pityModel('character'), engine: pityModel('engine') }
 
 // same key the judge puts on each 5★, so a loss and its guarantee can be compared
 // standard and Bangboo channels have no rate-up: group those by month
@@ -139,16 +176,56 @@ const groups = computed(() => {
   return out
 })
 
+// "By phase": the agent and W-Engine channels side by side, one group per banner phase
+// (version + half), newest phase first; each side keeps its own pity and luck
+const PHASE_POOLS = { character: '2', engine: '3' }
+const phases = computed(() => {
+  const byKey = new Map()
+  for (const [side, k] of Object.entries(PHASE_POOLS)) {
+    for (const f of props.analysis.pools[k]?.fives || []) {
+      const key = f.banner?.label || '?'
+      let g = byKey.get(key)
+      if (!g) { g = { key, label: key, character: [], engine: [], up: { character: [], engine: [] }, last: '' }; byKey.set(key, g) }
+      g[side].push(f)
+      for (const u of f.up || []) if (!g.up[side].includes(u)) g.up[side].push(u)
+      if (f.time > g.last) g.last = f.time
+    }
+  }
+  const t = props.text, side = { character: t.ledger.phaseChar, engine: t.ledger.phaseEngine }
+  const out = [...byKey.values()].sort((a, b) => (a.last < b.last ? 1 : -1))
+  for (const g of out) {
+    g.luck = []
+    const tips = []
+    for (const s of ['character', 'engine']) {
+      if (!g[s].length || g.key === '?') continue
+      const eff = bannerEfficiency(s, g[s])
+      if (!eff) continue
+      g.luck.push({ side: s, label: side[s], tier: tierOf(eff.top) })
+      tips.push(`${side[s]}: ${fmt(t.fortune.bannerEff, { u: eff.U, t: eff.T, v: `${t.tier[tierOf(eff.top)]} ${topText(eff.top, t)}` })}`)
+    }
+    g.luckTip = tips.join('\n')
+    g.character.reverse(); g.engine.reverse()   // newest on top, like the other tabs
+  }
+  return out
+})
+const phaseFull = computed(() => {
+  const m = new Map()
+  for (const c of upCosts(props.analysis.pools['2']?.fives || []).costs) if (c.cost >= FULL_PITY) m.set(c.f.id, c.cost)
+  return m
+})
+
 // tooltip
 const tip = ref('')
 const tipEl = ref(null)
-const byId = computed(() => new Map((props.analysis.pools[pool.value]?.fives || []).map(f => [f.id, f])))
+// every pool's 5★, so the "By phase" tab finds both channels; kind per 5★ for its labels
+const byId = computed(() => new Map(Object.values(props.analysis.pools).flatMap(p => p.fives.map(f => [f.id, f]))))
+const kindOf = f => Object.values(props.analysis.pools).find(p => p.fives.includes(f))?.kind || kind.value
 function tipHtml(f) {
   const t = props.text.ledger
   const icon = props.icons[f.itemId] ? `<img src="${props.icons[f.itemId]}" alt="">` : ''
   let h = `<div class="th">${icon}<div><b>${esc(f.name)} · ${fmt(t.pull, { n: f.pity })}</b><div class="m">${esc(f.time)}${f.banner?.name ? ' · ' + esc(f.banner.name) : ''}</div></div></div>`
   if (f.up?.length) h += `<div>${esc(fmt(t.currentUp, { v: f.up.join(' / ') }))}</div>`
-  h += `<div>${esc(fmt(t.verdict, { v: info(f)[0] }))}</div>`
+  h += `<div>${esc(fmt(t.verdict, { v: info(f, kindOf(f))[0] }))}</div>`
   if (f.streakBefore !== undefined && f.time >= RADIANCE_SINCE) h += `<div class="m">${esc(fmt(t.streak, { n: f.streakBefore }))}</div>`
   const t2 = props.text.ledger
   if (f.guaranteeTo) h += `<div>${esc(fmt(t2.guarOutTip, { up: upOf(f.guaranteeTo), name: f.guaranteeTo.name, d: f.guaranteeTo.time.slice(0, 10) }))}</div>`
@@ -198,6 +275,11 @@ h2 { margin: 0; font-size: 16px; font-weight: 600; color: #303133 }
   .row, .scale { grid-template-columns: 120px minmax(0, 1fr) 28px 140px }
   .date, .c-date { display: none }
 }
+/* phone width (the shared HTML page): keep some bar visible */
+@media (max-width: 480px) {
+  .row, .scale { grid-template-columns: 96px minmax(48px, 1fr) 26px 100px; gap: 6px }
+  .scale { display: none }
+}
 /* both reserve a scrollbar gutter so the scale lines up with the scrolling rows */
 .scale { padding: 0 4px 6px; font-size: 11px; color: #909399; overflow: hidden; scrollbar-gutter: stable }
 .axis { position: relative; height: 1.4em }
@@ -222,6 +304,18 @@ h2 { margin: 0; font-size: 16px; font-weight: 600; color: #303133 }
 .p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums }
 .res { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0 }
 .cross { padding: 1px 6px; border-radius: 4px; font-size: 11px; color: #2a78d6; background: #ecf5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.sep { margin: 0 4px; color: #c0c4cc; font-weight: 400 }
+.lks { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px }
+.ghead .lks i { width: 8px; height: 8px; border-radius: 50% }
+/* "By phase": two columns, short bars; one column on narrow screens */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; padding: 4px 0 6px }
+.col + .col { border-left: 1px solid #ebeef5; padding-left: 14px }
+.prow { grid-template-columns: 112px minmax(28px, 64px) 24px minmax(0, 1fr); gap: 8px }
+@media (max-width: 900px) {
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .col + .col { border-left: 0; padding-left: 0; border-top: 1px dashed #ebeef5; margin-top: 4px; padding-top: 4px }
+}
+@media (max-width: 480px) { .prow { grid-template-columns: 96px minmax(28px, 48px) 22px minmax(0, 1fr); gap: 6px } }
 .full { padding: 1px 6px; border-radius: 4px; font-size: 11px; color: #c45656; background: #fef0f0; white-space: nowrap }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border: 1px solid #e4e7ed; border-radius: 999px; font-size: 12px; white-space: nowrap }
 .tip { position: fixed; z-index: 3000; pointer-events: none; max-width: 300px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #303133; background: #fff; border: 1px solid #e4e7ed; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) }

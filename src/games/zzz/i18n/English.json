@@ -211,5 +211,19 @@
   "ui.analysis.collection.sortPulls": "Pulls",
   "ui.analysis.collection.extraLabel": "Other sources",
   "ui.analysis.collection.add": "Add an agent from other sources",
-  "ui.analysis.collection.onlyExtra": "Only from other sources"
+  "ui.analysis.collection.onlyExtra": "Only from other sources",
+  "ui.analysis.collection.sigSummary": "{s} with signature · {m} at 6+5",
+  "ui.analysis.collection.notOwned": "Not owned",
+  "ui.analysis.collection.refine": "P{n}",
+  "ui.analysis.collection.noSig": "No signature",
+  "ui.analysis.collection.weaponOnly": "Signature W-Engine only",
+  "ui.analysis.collection.sigPulls": "{n} pulls · {u} rate-up",
+  "ui.analysis.ledger.phaseTab": "By phase",
+  "ui.analysis.ledger.phaseHint": "One group per banner phase: agents left, W-Engines right, newest first. Bar length = pulls taken.",
+  "ui.analysis.ledger.phaseChar": "Agent",
+  "ui.analysis.ledger.phaseEngine": "W-Engine",
+  "ui.analysis.ledger.phaseNone": "No pulls",
+  "ui.analysis.ledger.fullShort": "Full",
+  "ui.analysis.collection.total": "{n} total",
+  "ui.analysis.collection.totalTip": "Agent + signature W-Engine pulls (the \"Pulls\" sort uses this)"
 }
