@@ -228,5 +228,7 @@
   "ui.analysis.ledger.phaseChar": "Agent",
   "ui.analysis.ledger.phaseEngine": "W-Engine",
   "ui.analysis.ledger.phaseNone": "No pulls",
-  "ui.analysis.ledger.fullShort": "Full"
+  "ui.analysis.ledger.fullShort": "Full",
+  "ui.analysis.collection.total": "{n} total",
+  "ui.analysis.collection.totalTip": "Agent + signature W-Engine pulls (the \"Pulls\" sort uses this)"
 }

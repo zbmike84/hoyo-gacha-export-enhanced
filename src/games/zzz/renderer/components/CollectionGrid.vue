@@ -42,7 +42,10 @@
               <span v-if="e.refineExtra" class="extra">{{ fmt(text.collection.extra, { n: e.refineExtra }) }}</span>
             </div>
           </div>
-          <span class="xy" :class="{ max: e.cons === 6 && e.refine === 5 }" :title="e.sig ? e.sig.name : ''">{{ e.cons === null ? '—' : e.cons }}+{{ e.refine }}</span>
+          <div class="xyc">
+            <span class="xy" :class="{ max: e.cons === 6 && e.refine === 5 }" :title="e.sig ? e.sig.name : ''">{{ e.cons === null ? '—' : e.cons }}+{{ e.refine }}</span>
+            <span v-if="total(e)" class="tot" :title="text.collection.totalTip">{{ fmt(text.collection.total, { n: total(e).toLocaleString() }) }}</span>
+          </div>
         </div>
         <div class="line">
           <template v-if="e.upCopies">
@@ -86,12 +89,14 @@ const sort = ref('recent')
 const adding = ref('')
 // agents with copies; a signature W-Engine pulled without its agent still gets a card
 const owned = computed(() => props.items.filter(e => e.copies))
-const totalPulls = computed(() => props.items.reduce((s, e) => s + e.pulls + (e.sig?.pulls || 0), 0))
+// agent + signature W-Engine pulls; the "pulls" sort uses the same total
+const total = e => e.pulls + (e.sig?.pulls || 0)
+const totalPulls = computed(() => props.items.reduce((s, e) => s + total(e), 0))
 const sorted = computed(() => {
   const list = [...props.items]
   const last = e => e.last || ''
   if (sort.value === 'cons') return list.sort((a, b) => b.copies + b.refine - a.copies - a.refine || b.copies - a.copies || last(b).localeCompare(last(a)))
-  if (sort.value === 'pulls') return list.sort((a, b) => b.pulls + (b.sig?.pulls || 0) - a.pulls - (a.sig?.pulls || 0) || b.copies - a.copies)
+  if (sort.value === 'pulls') return list.sort((a, b) => total(b) - total(a) || b.copies - a.copies)
   return list.sort((a, b) => last(b).localeCompare(last(a)))
 })
 // characters not listed yet (e.g. a standard 5★ from an anniversary selector)
@@ -116,7 +121,9 @@ h2 { margin: 0; font-size: 16px; font-weight: 600; color: #303133 }
 .top { display: flex; gap: 10px; align-items: center; margin-bottom: 2px }
 .av { width: 44px; height: 44px; border-radius: 8px; background: #f0f2f5; flex: none; object-fit: contain }
 .who { min-width: 0; flex: 1 }
-.xy { align-self: flex-start; padding: 2px 8px; border-radius: 6px; font-size: 18px; font-weight: 700; line-height: 1.3; color: #606266; background: #f4f4f5; font-variant-numeric: tabular-nums; white-space: nowrap }
+.xyc { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; align-self: flex-start }
+.tot { font-size: 11px; color: #606266; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums }
+.xy { padding: 2px 8px; border-radius: 6px; font-size: 18px; font-weight: 700; line-height: 1.3; color: #606266; background: #f4f4f5; font-variant-numeric: tabular-nums; white-space: nowrap }
 .xy.max { color: #fff; background: linear-gradient(135deg, #e6b422, #d4842c) }
 .name { font-weight: 600; color: #303133; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .cons { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #303133; white-space: nowrap }

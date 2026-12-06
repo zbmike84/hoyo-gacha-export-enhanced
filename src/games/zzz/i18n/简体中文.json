@@ -228,5 +228,7 @@
   "ui.analysis.ledger.phaseChar": "代理人",
   "ui.analysis.ledger.phaseEngine": "音擎",
   "ui.analysis.ledger.phaseNone": "没抽",
-  "ui.analysis.ledger.fullShort": "吃满"
+  "ui.analysis.ledger.fullShort": "吃满",
+  "ui.analysis.collection.total": "共 {n} 抽",
+  "ui.analysis.collection.totalTip": "代理人 + 专武一共花的抽数（排序“抽数”按这个排）"
 }
