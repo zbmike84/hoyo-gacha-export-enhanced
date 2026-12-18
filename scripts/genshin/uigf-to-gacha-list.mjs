@@ -12,6 +12,8 @@
 // zone that observed DST). Every record id starts with a Unix timestamp that the real pull
 // time follows by -6..+54 minutes, and time zones shift whole hours, so each record's hour is
 // re-derived from its id (minutes and seconds are kept) and written in server time.
+// NekoGame 2.3.17 wrote some 2022-23 pulls 12 h late (AM/PM), so the search spans a whole
+// day; the id window is one hour wide, so only one shift ever fits.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -54,7 +56,7 @@ for (const account of uigf.hk4e || []) {
     const idSec = Number(String(r.id).slice(0, 10))
     const t = naiveMs(r.time)
     let real = null
-    for (let k = -14; k <= 14; k++) {
+    for (let k = -24; k <= 24; k++) {
       const c = t - k * 3600e3
       if (c >= (idSec - 360) * 1e3 && c < (idSec + 3240) * 1e3) { real = c; break }
     }
