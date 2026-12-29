@@ -1,6 +1,9 @@
 'use strict'
 process.env.NODE_ENV = 'production'
 
+const path = require('path')
+const { execFile } = require('child_process')
+const { promisify } = require('util')
 const { say } = require('cfonts')
 const { sync } = require('del')
 
@@ -11,7 +14,6 @@ const Multispinner = require('multispinner')
 
 const mainOptions = require('./rollup.main.config');
 const rendererOptions = require('./vite.config')
-const shareOptions = require('./vite.share.config')
 const opt = mainOptions(process.env.NODE_ENV);
 
 const doneLog = chalk.bgGreen.white(' DONE ') + ' '
@@ -70,7 +72,8 @@ function unionBuild() {
         process.exit(1)
     })
 
-    Promise.all(shareOptions.map(o => build(o))).then(res => {
+    // own process, see build-share.js
+    promisify(execFile)(process.execPath, [path.join(__dirname, 'build-share.js')], { maxBuffer: 1 << 26 }).then(res => {
         results += `${doneLog}Share page viewer build success` + '\n\n'
         m.success('share')
     }).catch(err => {
