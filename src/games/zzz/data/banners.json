@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/quantulr/hoyo-gacha (assets/zzz-banners.json, main, MIT); data from https://wiki.biligame.com/zzz/调频",
- "upstreamUpdated": "2026-12-03",
- "generatedAt": "2026-12-03T06:06:29.761Z",
+ "upstreamUpdated": "2026-12-26",
+ "generatedAt": "2026-12-30T13:35:22.409Z",
  "banners": [
   {
    "id": 0,
@@ -2914,7 +2914,7 @@
    "channel": "character",
    "rerun": false,
    "gachaType": "2",
-   "title": "「爱丽丝」独家重映",
+   "title": "「馥草芳誓」独家频段",
    "up5": [
     "1401"
    ],
@@ -2933,7 +2933,7 @@
    "channel": "engine",
    "rerun": false,
    "gachaType": "3",
-   "title": "「十方锻星」音擎回响",
+   "title": "「十方锻星」音擎频段",
    "up5": [
     "14140"
    ],
